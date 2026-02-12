@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends Zone - AlgoScribe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+        }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #fff 50%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: #cbd5e1;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 255, 255, 0.1);
+            padding-left: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 255, 255, 0.15);
+            border-left: 3px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        /* Codeforces Rating Colors */
+        .rating-newbie { color: #808080; } /* Gray */
+        .rating-pupil { color: #008000; } /* Green */
+        .rating-specialist { color: #03a89e; } /* Cyan */
+        .rating-expert { color: #0000ff; } /* Blue */
+        .rating-cm { color: #a0a; } /* Violet */
+        .rating-master { color: #ff8c00; } /* Orange */
+        .rating-gm { color: #ff0000; } /* Red */
+        .rating-lgm { color: #ff0000; font-weight: 900; } /* Red Bold */
+
+        .action-bar {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-handle {
+            background: rgba(0, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            color: var(--text-primary);
+            padding: 0.875rem 1.25rem;
+            border-radius: 10px;
+            font-family: 'Fira Code', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .input-handle:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-add-friend {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #0891b2 100%);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.875rem 2rem;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-add-friend:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .leaderboard-table {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .table-header {
+            background: rgba(0, 255, 255, 0.08);
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .table-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .table-row:hover {
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .table-row.current-user {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 4px solid var(--neon-cyan);
+            position: relative;
+        }
+
+        .table-row.current-user::after {
+            content: 'YOU';
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--neon-cyan);
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            color: #000;
+            box-shadow: 0 0 15px rgba(192, 192, 192, 0.5);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #e8a87c);
+            color: #000;
+            box-shadow: 0 0 15px rgba(205, 127, 50, 0.5);
+        }
+
+        .rank-other {
+            background: rgba(0, 255, 255, 0.1);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .activity-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .activity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+        }
+
+        .activity-card:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .icon-achievement {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+        }
+
+        .icon-solved {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .icon-contest {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+        }
+
+        .icon-streak {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stats-badge {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: var(--neon-cyan);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .online-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            margin-right: 0.5rem;
+            animation: pulse-online 2s infinite;
+        }
+
+        @keyframes pulse-online {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            }
+        }
+
+        .offline-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6b7280;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .table-row.current-user::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gray-950 border-r border-cyan-500/30 shadow-2xl z-50" style="background: #030712;">
+        <div class="p-6 border-b border-cyan-500/40" style="background: rgba(3, 7, 18, 0.95);">
+            <h1 class="logo-text">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Build 42</p>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="algoscribe-dashboard.html" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="my-vault.html" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-archive w-6"></i>
+                <span>My Vault</span>
+            </a>
+            <a href="#" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-user-friends w-6"></i>
+                <span>Friends</span>
+            </a>
+            <a href="sync-center.html" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-sync-alt w-6"></i>
+                <span>Sync</span>
+            </a>
+        </nav>
+
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 min-h-screen p-8">
+        <!-- Header -->
+        <div class="mb-8 fade-in">
+            <h1 class="page-title mb-2">Friends Zone</h1>
+            <p class="text-gray-400 text-sm">Connect with fellow coders and track your progress together</p>
+        </div>
+
+        <!-- Top Action Bar -->
+        <div class="action-bar fade-in">
+            <div class="flex flex-col md:flex-row gap-4">
+                <input 
+                    type="text" 
+                    id="handleInput"
+                    placeholder="Enter Codeforces Handle (e.g., tourist, Benq)"
+                    class="input-handle flex-1"
+                >
+                <button class="btn-add-friend" id="addFriendBtn">
+                    <i class="fas fa-user-plus mr-2"></i>Add Friend
+                </button>
+            </div>
+            <div class="mt-4 text-sm text-gray-400">
+                <i class="fas fa-info-circle mr-2"></i>
+                <span id="friendCount">You have 6 friends in your network</span>
+            </div>
+        </div>
+
+        <!-- Leaderboard Table -->
+        <div class="leaderboard-table fade-in mb-8 overflow-x-auto scrollbar-custom">
+            <table class="w-full min-w-[900px]">
+                <thead>
+                    <tr class="table-header text-left">
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Rank</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">User</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Rating</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Max Rating</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Problems Solved</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Last Active</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Table rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="fade-in">
+            <h2 class="section-title">
+                <i class="fas fa-bolt"></i>
+                Recent Activity
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="activity-card">
+                    <div class="activity-icon icon-achievement">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-master">tourist</span> became Legendary Grandmaster!
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>2 hours ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">Rating: 3821 → 3850</span>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="activity-icon icon-solved">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-expert">Benq</span> solved a 2400-rated problem
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>5 hours ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">Problem: Advanced DP</span>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="activity-icon icon-contest">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-cm">Petr</span> won Codeforces Round #928
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>1 day ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">Rank #1</span>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="activity-icon icon-streak">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-specialist">Alice_Chen</span> achieved 30-day streak!
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>1 day ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">90 problems solved</span>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="activity-icon icon-solved">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-pupil">CodeMaster_X</span> solved 10 problems today
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>2 days ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">All Easy</span>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="activity-icon icon-achievement">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="text-lg font-bold text-white mb-2">
+                        <span class="rating-master">jiangly</span> reached 500 solved problems
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-clock mr-1"></i>3 days ago
+                    </div>
+                    <div class="mt-3">
+                        <span class="stats-badge">Milestone!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Friend data with Codeforces rating colors
+        const friends = [
+            { rank: 1, name: 'tourist', handle: 'tourist', rating: 3850, maxRating: 3900, solved: 15, lastActive: 'Online', avatar: 'T', bgColor: '#ff0000', ratingClass: 'rating-lgm' },
+            { rank: 2, name: 'Benq', handle: 'Benq', rating: 2847, maxRating: 2950, solved: 8, lastActive: 'Online', avatar: 'B', bgColor: '#ff8c00', ratingClass: 'rating-master' },
+            { rank: 3, name: 'You', handle: 'YourHandle', rating: 1875, maxRating: 1920, solved: 12, lastActive: 'Online', avatar: 'Y', bgColor: '#0000ff', ratingClass: 'rating-expert', isCurrentUser: true },
+            { rank: 4, name: 'Petr', handle: 'Petr', rating: 2756, maxRating: 2900, solved: 6, lastActive: '2h ago', avatar: 'P', bgColor: '#ff8c00', ratingClass: 'rating-master' },
+            { rank: 5, name: 'Alice_Chen', handle: 'Alice_Chen', rating: 1654, maxRating: 1705, solved: 10, lastActive: 'Online', avatar: 'A', bgColor: '#03a89e', ratingClass: 'rating-specialist' },
+            { rank: 6, name: 'CodeMaster_X', handle: 'CodeMaster_X', rating: 1298, maxRating: 1350, solved: 18, lastActive: '1d ago', avatar: 'C', bgColor: '#008000', ratingClass: 'rating-pupil' },
+            { rank: 7, name: 'jiangly', handle: 'jiangly', rating: 2912, maxRating: 3000, solved: 7, lastActive: '5h ago', avatar: 'J', bgColor: '#ff8c00', ratingClass: 'rating-master' }
+        ];
+
+        function getRankBadgeClass(rank) {
+            if (rank === 1) return 'rank-1';
+            if (rank === 2) return 'rank-2';
+            if (rank === 3) return 'rank-3';
+            return 'rank-other';
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            friends.forEach(friend => {
+                const row = document.createElement('tr');
+                row.className = `table-row ${friend.isCurrentUser ? 'current-user' : ''}`;
+                
+                const isOnline = friend.lastActive === 'Online';
+                const onlineIndicator = isOnline 
+                    ? '<span class="online-indicator"></span>' 
+                    : '<span class="offline-indicator"></span>';
+
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="rank-badge ${getRankBadgeClass(friend.rank)}">
+                            ${friend.rank === 1 ? '👑' : friend.rank}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="avatar" style="background: ${friend.bgColor};">
+                                ${friend.avatar}
+                            </div>
+                            <div>
+                                <div class="font-bold ${friend.ratingClass}">${friend.name}</div>
+                                <div class="text-xs text-gray-500">@${friend.handle}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="font-bold ${friend.ratingClass} text-lg">${friend.rating}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-gray-400">${friend.maxRating}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="stats-badge">${friend.solved} today</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            ${onlineIndicator}
+                            <span class="text-sm ${isOnline ? 'text-emerald-400' : 'text-gray-400'}">
+                                ${friend.lastActive}
+                            </span>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Add friend functionality
+        document.getElementById('addFriendBtn').addEventListener('click', function() {
+            const handleInput = document.getElementById('handleInput');
+            const handle = handleInput.value.trim();
+            
+            if (!handle) {
+                alert('Please enter a Codeforces handle!');
+                return;
+            }
+
+            // Simulate adding friend
+            const randomRating = Math.floor(Math.random() * 2000) + 800;
+            let ratingClass, bgColor;
+            
+            if (randomRating < 1200) {
+                ratingClass = 'rating-newbie';
+                bgColor = '#808080';
+            } else if (randomRating < 1400) {
+                ratingClass = 'rating-pupil';
+                bgColor = '#008000';
+            } else if (randomRating < 1600) {
+                ratingClass = 'rating-specialist';
+                bgColor = '#03a89e';
+            } else if (randomRating < 1900) {
+                ratingClass = 'rating-expert';
+                bgColor = '#0000ff';
+            } else if (randomRating < 2100) {
+                ratingClass = 'rating-cm';
+                bgColor = '#a0a';
+            } else {
+                ratingClass = 'rating-master';
+                bgColor = '#ff8c00';
+            }
+
+            const newFriend = {
+                rank: friends.length + 1,
+                name: handle,
+                handle: handle,
+                rating: randomRating,
+                maxRating: randomRating + 50,
+                solved: Math.floor(Math.random() * 20),
+                lastActive: 'Just now',
+                avatar: handle[0].toUpperCase(),
+                bgColor: bgColor,
+                ratingClass: ratingClass
+            };
+
+            friends.push(newFriend);
+            
+            // Re-sort by rating
+            friends.sort((a, b) => b.rating - a.rating);
+            
+            // Update ranks
+            friends.forEach((f, index) => {
+                f.rank = index + 1;
+            });
+
+            renderLeaderboard();
+            handleInput.value = '';
+            
+            // Update friend count
+            document.getElementById('friendCount').textContent = 
+                `You have ${friends.length} friends in your network`;
+
+            // Show success feedback
+            this.innerHTML = '<i class="fas fa-check mr-2"></i>Added!';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-user-plus mr-2"></i>Add Friend';
+            }, 2000);
+        });
+
+        // Enter key support
+        document.getElementById('handleInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('addFriendBtn').click();
+            }
+        });
+
+        // Initial render
+        renderLeaderboard();
+    </script>
+</body>
+</html>

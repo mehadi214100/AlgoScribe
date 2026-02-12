@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoScribe - Magic Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- Base Styles --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --accent-emerald: #10b981;
+            --code-bg: #0c0f1f;
+        }
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        
+        /* Logo & Text Styles */
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+        .glitch-text { position: relative; display: inline-block; }
+        
+        /* Sidebar Navigation */
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-link::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width: 3px; height: 0; background: var(--neon-cyan);
+            transition: height 0.3s ease; box-shadow: 0 0 10px var(--neon-cyan);
+        }
+        .nav-link:hover::before, .nav-link.active::before { height: 60%; }
+        .nav-link:hover { background: rgba(0, 255, 255, 0.05); padding-left: 1.5rem; }
+        .nav-link.active {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 3px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        /* --- Editor Specific Styles --- */
+        .editor-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .editor-card:hover {
+            border-color: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .code-textarea {
+            background: var(--code-bg);
+            border: 1px solid #2d3a5e;
+            font-family: 'Fira Code', monospace;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+        .code-textarea:focus {
+            border-color: var(--neon-cyan);
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+
+        /* Rich Editor (Notes) */
+        .rich-toolbar { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .toolbar-btn { transition: color 0.2s; }
+        .toolbar-btn:hover { color: var(--neon-cyan); }
+
+        /* Buttons */
+        .btn-generate {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #0891b2 100%);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .sticky-save {
+            background: linear-gradient(145deg, var(--accent-emerald), #059669);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s;
+        }
+        .sticky-save:hover { transform: scale(1.05); }
+
+        /* Scrollbar */
+        .scrollbar-custom::-webkit-scrollbar { width: 6px; }
+        .scrollbar-custom::-webkit-scrollbar-track { background: var(--dark-bg); }
+        .scrollbar-custom::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+    </style>
+</head>
+<body>
+
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gradient-to-b from-gray-900 to-gray-950 border-r border-cyan-500/20 shadow-2xl z-50">
+        <div class="p-6 border-b border-cyan-500/20">
+            <h1 class="logo-text glitch-text" data-text="AlgoScribe">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Build 42</p>
+        </div>
+        <nav class="mt-6">
+            <a href="dashboard.html" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-archive w-6"></i>
+                <span>My Vault</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-user-friends w-6"></i>
+                <span>Friends</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-sync-alt w-6"></i>
+                <span>Sync</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="ml-64 min-h-screen p-6 relative flex flex-col">
+        
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <a href="#" class="text-gray-500 hover:text-cyan-400 text-sm mb-1 inline-flex items-center gap-2 transition-colors">
+                    <i class="fas fa-arrow-left"></i> Back to Pending Drafts
+                </a>
+                <h1 class="text-2xl font-bold text-white font-[Orbitron] flex items-center gap-3">
+                    B. T-primes
+                    <span class="text-xs bg-gray-800 text-yellow-400 px-2 py-1 rounded border border-yellow-500/30 font-mono">Rating: 1300</span>
+                </h1>
+            </div>
+            <div class="flex items-center gap-3 bg-gray-800/50 px-4 py-2 rounded-full border border-cyan-500/20">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span class="text-xs text-cyan-400 font-mono">CONNECTED TO GEMINI AI</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6 flex-1 min-h-[600px] max-h-[calc(100vh-140px)]">
+            
+            <div class="col-span-12 lg:col-span-4 flex flex-col gap-4 h-full">
+                
+                <div class="flex flex-col flex-1 h-1/2 min-h-0">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-cyan-400 font-[Orbitron] text-xs"><i class="fas fa-code mr-2"></i>SOURCE CODE</h3>
+                        <span class="text-[10px] text-gray-500 font-mono">C++17</span>
+                    </div>
+                    <div class="editor-card flex-1 p-1 overflow-hidden relative">
+                        <textarea id="codeInput" class="code-textarea w-full h-full p-4 text-xs text-gray-300 rounded-lg border-none focus:ring-0 leading-relaxed" 
+                        placeholder="// Paste your Codeforces solution here...
+                        #include <bits/stdc++.h>
+                        using namespace std;
+
+                        int main() {
+                            // Your logic
+                            return 0;
+                        }"></textarea>
+                        <button id="generateBtn" class="btn-generate absolute bottom-4 right-4 left-4 py-2 rounded-lg text-white shadow-lg text-xs flex items-center justify-center gap-2 z-10 opacity-90 hover:opacity-100">
+                            <i class="fas fa-magic"></i> ANALYZE WITH AI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col flex-1 h-1/2 min-h-0">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-cyan-400 font-[Orbitron] text-xs"><i class="fas fa-robot mr-2"></i>AI ANALYSIS</h3>
+                        <span class="text-[10px] text-gray-500 font-mono">Gemini 1.5 Flash</span>
+                    </div>
+                    <div class="editor-card flex-1 p-4 overflow-y-auto scrollbar-custom bg-gray-900/50 border-cyan-500/30">
+                        
+                        <div id="aiPlaceholder" class="h-full flex flex-col items-center justify-center text-gray-600 space-y-3">
+                            <i class="fas fa-microchip text-4xl opacity-20"></i>
+                            <p class="text-xs text-center px-4">Click "Analyze" to generate logic, complexity, and tags.</p>
+                        </div>
+
+                        <div id="aiResult" class="hidden space-y-4">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-gray-950 p-2 rounded border border-gray-700">
+                                    <span class="text-[10px] text-gray-500 block uppercase">Time</span>
+                                    <span class="text-cyan-400 font-mono text-xs">O(N√M)</span>
+                                </div>
+                                <div class="bg-gray-950 p-2 rounded border border-gray-700">
+                                    <span class="text-[10px] text-gray-500 block uppercase">Space</span>
+                                    <span class="text-cyan-400 font-mono text-xs">O(M)</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-white text-xs font-bold mb-2 border-b border-gray-700 pb-1">Key Logic</h4>
+                                <ul class="list-disc pl-4 text-xs text-gray-300 space-y-1">
+                                    <li>T-prime means exactly 3 divisors.</li>
+                                    <li>Only squares of prime numbers have 3 divisors.</li>
+                                    <li>Precompute primes using Sieve.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-cyan-900/20 p-2 rounded border-l-2 border-cyan-500">
+                                <p class="text-[10px] text-cyan-200">
+                                    <i class="fas fa-lightbulb mr-1"></i> 
+                                    <strong>Tip:</strong> Use <code class="bg-black px-1 rounded">long long</code> for square check to avoid overflow.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-5 flex flex-col gap-4 h-full">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-emerald-400 font-[Orbitron] text-xs"><i class="fas fa-pen-nib mr-2"></i>MY PERSONAL NOTES</h3>
+                    <span class="text-[10px] text-gray-500 font-mono">Editor.js</span>
+                </div>
+                <div class="editor-card flex-1 overflow-hidden bg-gray-900/80 h-full">
+                    <div class="rich-toolbar bg-gray-950 p-2 flex gap-2">
+                        <button class="toolbar-btn p-1.5 rounded text-gray-400 hover:bg-gray-800"><i class="fas fa-bold text-xs"></i></button>
+                        <button class="toolbar-btn p-1.5 rounded text-gray-400 hover:bg-gray-800"><i class="fas fa-italic text-xs"></i></button>
+                        <button class="toolbar-btn p-1.5 rounded text-gray-400 hover:bg-gray-800"><i class="fas fa-heading text-xs"></i></button>
+                        <div class="w-px h-4 bg-gray-700 mx-1 self-center"></div>
+                        <button class="toolbar-btn p-1.5 rounded text-gray-400 hover:bg-gray-800"><i class="fas fa-code text-xs"></i></button>
+                        <button class="toolbar-btn p-1.5 rounded text-gray-400 hover:bg-gray-800"><i class="fas fa-image text-xs"></i></button>
+                    </div>
+                    <div class="p-5 flex-1 overflow-y-auto scrollbar-custom outline-none text-gray-300 text-sm leading-relaxed" contenteditable="true">
+                        <h2 class="text-base font-bold text-white mb-2">My Observation:</h2>
+                        <p class="mb-3">I initially failed this because I checked divisors up to N, giving TLE.</p>
+                        <p class="mb-3">AI Analysis helped me realize the property of "Squares of Primes".</p>
+                        <ul class="list-disc pl-5 text-gray-400 mb-4">
+                            <li>4 = 2^2 (Prime square) -> 1, 2, 4 -> OK</li>
+                            <li>8 = Not a square -> NO</li>
+                            <li>9 = 3^2 (Prime square) -> 1, 3, 9 -> OK</li>
+                        </ul>
+                        <p class="text-gray-500 italic text-xs mt-4">Start typing more details here...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-3 flex flex-col gap-4 h-full">
+                <h3 class="text-purple-400 font-[Orbitron] text-xs mb-2"><i class="fas fa-sliders-h mr-2"></i>CONFIG</h3>
+                <div class="editor-card p-4 h-full space-y-6 overflow-y-auto scrollbar-custom">
+                    
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-500 uppercase mb-3 block">Revision Schedule</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 rounded-lg border border-gray-700 cursor-pointer hover:bg-gray-800 transition-colors group">
+                                <input type="radio" name="diff" class="accent-emerald-400" checked>
+                                <div class="ml-3">
+                                    <span class="block text-xs text-emerald-400 font-bold group-hover:text-emerald-300">Easy</span>
+                                    <span class="block text-[10px] text-gray-500">Next: 7 days</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg border border-gray-700 cursor-pointer hover:bg-gray-800 transition-colors group">
+                                <input type="radio" name="diff" class="accent-yellow-400">
+                                <div class="ml-3">
+                                    <span class="block text-xs text-yellow-400 font-bold group-hover:text-yellow-300">Medium</span>
+                                    <span class="block text-[10px] text-gray-500">Next: 3 days</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg border border-gray-700 cursor-pointer hover:bg-gray-800 transition-colors group">
+                                <input type="radio" name="diff" class="accent-red-400">
+                                <div class="ml-3">
+                                    <span class="block text-xs text-red-400 font-bold group-hover:text-red-300">Hard</span>
+                                    <span class="block text-[10px] text-gray-500">Next: Tomorrow</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-500 uppercase mb-3 block">Tags</label>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <span class="px-2 py-1 rounded bg-cyan-500/10 text-[10px] text-cyan-300 border border-cyan-500/30">math x</span>
+                            <span class="px-2 py-1 rounded bg-cyan-500/10 text-[10px] text-cyan-300 border border-cyan-500/30">number theory x</span>
+                        </div>
+                        <input type="text" placeholder="+ Add tag" class="w-full bg-gray-950 border border-gray-700 rounded-lg p-2 text-xs text-white focus:border-cyan-400 outline-none">
+                    </div>
+
+                    <div class="pt-4 mt-auto">
+                        <button id="saveBtn" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3 rounded-xl shadow-lg transition-all text-xs flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i> SAVE TO VAULT
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const aiPlaceholder = document.getElementById('aiPlaceholder');
+        const aiResult = document.getElementById('aiResult');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Simulate AI Generation
+        generateBtn.addEventListener('click', () => {
+            const originalText = generateBtn.innerHTML;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ANALYZING...';
+            generateBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            setTimeout(() => {
+                aiPlaceholder.classList.add('hidden');
+                aiResult.classList.remove('hidden');
+                
+                generateBtn.innerHTML = '<i class="fas fa-check"></i> RE-ANALYZE';
+                generateBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                generateBtn.classList.remove('bg-gradient-to-r'); // remove original gradient
+                generateBtn.classList.add('bg-gray-700'); // make it subtle
+                
+                // Flash effect on result
+                aiResult.parentElement.classList.add('border-cyan-400');
+                setTimeout(() => aiResult.parentElement.classList.remove('border-cyan-400'), 500);
+            }, 1500);
+        });
+
+        // Save Interaction
+        saveBtn.addEventListener('click', () => {
+            saveBtn.innerHTML = '<i class="fas fa-check"></i> SAVED!';
+            setTimeout(() => {
+                saveBtn.innerHTML = '<i class="fas fa-save"></i> SAVE TO VAULT';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

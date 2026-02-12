@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Algorithm Vault - AlgoScribe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+        }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #fff 50%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: #cbd5e1;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 255, 255, 0.1);
+            padding-left: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 255, 255, 0.15);
+            border-left: 3px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .search-input {
+            background: var(--card-bg);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .filter-select {
+            background: var(--card-bg);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-select:hover {
+            border-color: var(--neon-cyan);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .data-table {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .table-header {
+            background: rgba(0, 255, 255, 0.05);
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .table-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .table-row:hover {
+            background: rgba(0, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .badge-easy {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+            font-weight: 600;
+        }
+
+        .badge-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+            font-weight: 600;
+        }
+
+        .badge-hard {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            font-weight: 600;
+        }
+
+        .badge-expert {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+            border: 1px solid #a855f7;
+            font-weight: 600;
+        }
+
+        .tag-pill {
+            background: rgba(0, 255, 255, 0.15);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            display: inline-block;
+            margin: 0.125rem;
+            transition: all 0.2s ease;
+        }
+
+        .tag-pill:hover {
+            background: rgba(0, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #0891b2 100%);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-view:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .pagination-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: var(--neon-cyan);
+            color: #000;
+            font-weight: 700;
+        }
+
+        .problem-link {
+            color: var(--neon-cyan);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .problem-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-cyan);
+            transition: width 0.3s ease;
+        }
+
+        .problem-link:hover::after {
+            width: 100%;
+        }
+
+        .problem-link:hover {
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .stats-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gray-950 border-r border-cyan-500/30 shadow-2xl z-50" style="background: #030712;">
+        <div class="p-6 border-b border-cyan-500/40" style="background: rgba(3, 7, 18, 0.95);">
+            <h1 class="logo-text">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Build 42</p>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="algoscribe-dashboard.html" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="my-vault.html" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-archive w-6"></i>
+                <span>My Vault</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-user-friends w-6"></i>
+                <span>Friends</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-sync-alt w-6"></i>
+                <span>Sync</span>
+            </a>
+        </nav>
+
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 min-h-screen p-8">
+        <!-- Header -->
+        <div class="mb-8 fade-in">
+            <h1 class="page-title mb-2">My Algorithm Vault</h1>
+            <p class="text-gray-400 text-sm">Your personal knowledge base of conquered problems</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 fade-in">
+            <div class="stats-card">
+                <div class="text-2xl font-bold text-cyan-400">127</div>
+                <div class="text-xs text-gray-400 mt-1">Total Problems</div>
+            </div>
+            <div class="stats-card">
+                <div class="text-2xl font-bold text-emerald-400">89</div>
+                <div class="text-xs text-gray-400 mt-1">Reviewed</div>
+            </div>
+            <div class="stats-card">
+                <div class="text-2xl font-bold text-yellow-400">38</div>
+                <div class="text-xs text-gray-400 mt-1">Pending Review</div>
+            </div>
+            <div class="stats-card">
+                <div class="text-2xl font-bold text-fuchsia-400">1650</div>
+                <div class="text-xs text-gray-400 mt-1">Avg Rating</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="mb-6 fade-in">
+            <div class="flex flex-col lg:flex-row gap-4">
+                <!-- Search Input -->
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-cyan-400"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        placeholder="Search problems by name or tags..." 
+                        class="search-input w-full pl-12 pr-4 py-3 rounded-lg text-white"
+                    >
+                </div>
+
+                <!-- Filter Dropdowns -->
+                <select id="ratingFilter" class="filter-select px-4 py-3 rounded-lg text-white">
+                    <option value="">All Ratings</option>
+                    <option value="800-1200">800-1200 (Easy)</option>
+                    <option value="1200-1600">1200-1600 (Medium)</option>
+                    <option value="1600-2000">1600-2000 (Hard)</option>
+                    <option value="2000-3500">2000+ (Expert)</option>
+                </select>
+
+                <select id="topicFilter" class="filter-select px-4 py-3 rounded-lg text-white">
+                    <option value="">All Topics</option>
+                    <option value="dp">Dynamic Programming</option>
+                    <option value="graph">Graph Theory</option>
+                    <option value="greedy">Greedy</option>
+                    <option value="math">Mathematics</option>
+                    <option value="tree">Trees</option>
+                    <option value="string">Strings</option>
+                </select>
+
+                <select id="statusFilter" class="filter-select px-4 py-3 rounded-lg text-white">
+                    <option value="">All Status</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="pending">Pending</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="data-table fade-in overflow-x-auto scrollbar-custom">
+            <table class="w-full">
+                <thead>
+                    <tr class="table-header text-left">
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">#ID</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Problem Name</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Rating</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Tags</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Next Review</th>
+                        <th class="px-6 py-4 text-cyan-400 font-bold text-sm">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="problemTableBody">
+                    <!-- Table rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-6 flex items-center justify-center gap-2 fade-in">
+            <button class="pagination-btn px-4 py-2 rounded-lg" id="prevBtn">
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <button class="pagination-btn active px-4 py-2 rounded-lg" data-page="1">1</button>
+            <button class="pagination-btn px-4 py-2 rounded-lg" data-page="2">2</button>
+            <button class="pagination-btn px-4 py-2 rounded-lg" data-page="3">3</button>
+            <button class="pagination-btn px-4 py-2 rounded-lg" data-page="4">4</button>
+            <button class="pagination-btn px-4 py-2 rounded-lg" id="nextBtn">
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // Sample problem data
+        const problems = [
+            { id: 1, name: "Two Sum", rating: 800, tags: ["Array", "Hash Table"], nextReview: "2026-02-15", status: "reviewed" },
+            { id: 2, name: "Longest Increasing Subsequence", rating: 1500, tags: ["DP", "Binary Search"], nextReview: "2026-02-13", status: "pending" },
+            { id: 3, name: "Dijkstra's Shortest Path", rating: 1800, tags: ["Graph", "Shortest Path"], nextReview: "2026-02-14", status: "reviewed" },
+            { id: 4, name: "0/1 Knapsack Problem", rating: 1400, tags: ["DP", "Greedy"], nextReview: "2026-02-16", status: "pending" },
+            { id: 5, name: "Segment Tree Range Query", rating: 2100, tags: ["Tree", "Data Structure"], nextReview: "2026-02-17", status: "reviewed" },
+            { id: 6, name: "Maximum Flow (Ford-Fulkerson)", rating: 2400, tags: ["Graph", "Network Flow"], nextReview: "2026-02-12", status: "pending" },
+            { id: 7, name: "Suffix Array Construction", rating: 1900, tags: ["String", "Sorting"], nextReview: "2026-02-18", status: "reviewed" },
+            { id: 8, name: "Convex Hull (Graham Scan)", rating: 1700, tags: ["Geometry", "Math"], nextReview: "2026-02-15", status: "pending" },
+            { id: 9, name: "Lowest Common Ancestor", rating: 1600, tags: ["Tree", "Binary Lifting"], nextReview: "2026-02-19", status: "reviewed" },
+            { id: 10, name: "Miller-Rabin Primality Test", rating: 2200, tags: ["Math", "Number Theory"], nextReview: "2026-02-13", status: "pending" },
+            { id: 11, name: "Bellman-Ford Algorithm", rating: 1750, tags: ["Graph", "Shortest Path"], nextReview: "2026-02-20", status: "reviewed" },
+            { id: 12, name: "Fenwick Tree (BIT)", rating: 1850, tags: ["Tree", "Data Structure"], nextReview: "2026-02-14", status: "reviewed" },
+            { id: 13, name: "KMP String Matching", rating: 1650, tags: ["String", "Pattern Match"], nextReview: "2026-02-21", status: "pending" },
+            { id: 14, name: "Travelling Salesman (DP)", rating: 2300, tags: ["DP", "Bitmask"], nextReview: "2026-02-15", status: "reviewed" },
+            { id: 15, name: "Merge Sort", rating: 900, tags: ["Sorting", "Divide Conquer"], nextReview: "2026-02-22", status: "reviewed" }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let filteredProblems = [...problems];
+
+        function getRatingBadge(rating) {
+            if (rating < 1200) return 'badge-easy';
+            if (rating < 1600) return 'badge-medium';
+            if (rating < 2000) return 'badge-hard';
+            return 'badge-expert';
+        }
+
+        function getRatingLabel(rating) {
+            if (rating < 1200) return 'EASY';
+            if (rating < 1600) return 'MEDIUM';
+            if (rating < 2000) return 'HARD';
+            return 'EXPERT';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('problemTableBody');
+            tbody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, filteredProblems.length);
+            const pageProblems = filteredProblems.slice(startIndex, endIndex);
+
+            pageProblems.forEach(problem => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-6 py-4 text-gray-400 font-mono">#${problem.id.toString().padStart(3, '0')}</td>
+                    <td class="px-6 py-4">
+                        <a href="problem-detail.html?id=${problem.id}" class="problem-link font-semibold">
+                            ${problem.name}
+                        </a>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs ${getRatingBadge(problem.rating)}">
+                            ${problem.rating} - ${getRatingLabel(problem.rating)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        ${problem.tags.map(tag => `<span class="tag-pill">${tag}</span>`).join(' ')}
+                    </td>
+                    <td class="px-6 py-4 text-gray-400 font-mono text-sm">${problem.nextReview}</td>
+                    <td class="px-6 py-4">
+                        <a href="problem-detail.html?id=${problem.id}" class="btn-view px-4 py-2 rounded-lg text-white text-xs inline-block">
+                            <i class="fas fa-eye mr-1"></i> View
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const ratingFilter = document.getElementById('ratingFilter').value;
+            const topicFilter = document.getElementById('topicFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredProblems = problems.filter(problem => {
+                // Search filter
+                const matchesSearch = problem.name.toLowerCase().includes(searchTerm) ||
+                                    problem.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+
+                // Rating filter
+                let matchesRating = true;
+                if (ratingFilter) {
+                    const [min, max] = ratingFilter.split('-').map(Number);
+                    matchesRating = problem.rating >= min && problem.rating <= (max || 3500);
+                }
+
+                // Topic filter
+                const matchesTopic = !topicFilter || 
+                                    problem.tags.some(tag => tag.toLowerCase().includes(topicFilter));
+
+                // Status filter
+                const matchesStatus = !statusFilter || problem.status === statusFilter;
+
+                return matchesSearch && matchesRating && matchesTopic && matchesStatus;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        // Event Listeners
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('ratingFilter').addEventListener('change', applyFilters);
+        document.getElementById('topicFilter').addEventListener('change', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+        // Pagination
+        document.querySelectorAll('.pagination-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentPage = parseInt(this.dataset.page);
+                document.querySelectorAll('.pagination-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderTable();
+            });
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            const maxPages = Math.ceil(filteredProblems.length / itemsPerPage);
+            if (currentPage < maxPages) {
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>

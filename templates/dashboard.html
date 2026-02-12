@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoScribe - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 0;
+            background: var(--neon-cyan);
+            transition: height 0.3s ease;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            height: 60%;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 255, 255, 0.05);
+            padding-left: 1.5rem;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 3px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 255, 255, 0.1);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+            border-color: var(--card-accent);
+        }
+
+        .stat-card-cyan { --card-accent: var(--neon-cyan); }
+        .stat-card-emerald { --card-accent: var(--accent-emerald); }
+        .stat-card-magenta { --card-accent: var(--neon-magenta); }
+        .stat-card-yellow { --card-accent: #fbbf24; }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--card-accent) 0%, var(--text-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: statPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .heatmap-day {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .heatmap-day:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        .heatmap-level-0 { background: #1e293b; }
+        .heatmap-level-1 { background: #064e3b; }
+        .heatmap-level-2 { background: #047857; }
+        .heatmap-level-3 { background: #10b981; }
+        .heatmap-level-4 { background: #34d399; }
+
+        .problem-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease backwards;
+        }
+
+        .problem-card:hover {
+            border-left-color: var(--neon-cyan);
+            background: rgba(20, 26, 46, 0.8);
+            transform: translateX(5px);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .problem-card:nth-child(1) { animation-delay: 0.1s; }
+        .problem-card:nth-child(2) { animation-delay: 0.2s; }
+        .problem-card:nth-child(3) { animation-delay: 0.3s; }
+        .problem-card:nth-child(4) { animation-delay: 0.4s; }
+        .problem-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .badge-easy {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        .badge-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+        }
+
+        .badge-hard {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .btn-review {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #0891b2 100%);
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+        }
+
+        .btn-review:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .feed-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 2px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+
+        .feed-item:hover {
+            background: rgba(20, 26, 46, 0.8);
+            border-left-color: var(--neon-cyan);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feed-item:nth-child(1) { animation-delay: 0.1s; }
+        .feed-item:nth-child(2) { animation-delay: 0.2s; }
+        .feed-item:nth-child(3) { animation-delay: 0.3s; }
+        .feed-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), transparent);
+        }
+
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .glitch-text:hover::before {
+            animation: glitch-1 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+            color: var(--neon-cyan);
+            z-index: -1;
+        }
+
+        .glitch-text:hover::after {
+            animation: glitch-2 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) reverse both infinite;
+            color: var(--neon-magenta);
+            z-index: -2;
+        }
+
+        @keyframes glitch-1 {
+            0% {
+                transform: translate(0);
+                opacity: 1;
+            }
+            20% {
+                transform: translate(-2px, 2px);
+                opacity: 1;
+            }
+            40% {
+                transform: translate(-2px, -2px);
+                opacity: 1;
+            }
+            60% {
+                transform: translate(2px, 2px);
+                opacity: 1;
+            }
+            80% {
+                transform: translate(2px, -2px);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes glitch-2 {
+            0% {
+                transform: translate(0);
+                opacity: 1;
+            }
+            20% {
+                transform: translate(2px, -2px);
+                opacity: 1;
+            }
+            40% {
+                transform: translate(2px, 2px);
+                opacity: 1;
+            }
+            60% {
+                transform: translate(-2px, -2px);
+                opacity: 1;
+            }
+            80% {
+                transform: translate(-2px, 2px);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(0);
+                opacity: 1;
+            }
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 3px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: #00cccc;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gradient-to-b from-gray-900 to-gray-950 border-r border-cyan-500/20 shadow-2xl z-50">
+        <div class="p-6 border-b border-cyan-500/20">
+            <h1 class="logo-text glitch-text" data-text="AlgoScribe">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Build 42</p>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="#" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="my-vault.html" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-archive w-6"></i>
+                <span>My Vault</span>
+            </a>
+            <a href="friends.html" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-user-friends w-6"></i>
+                <span>Friends</span>
+            </a>
+            <a href="prending.html" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-sync-alt w-6"></i>
+                <span>Sync & Inbox</span>
+            </a>
+        </nav>
+
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 min-h-screen p-8">
+        <!-- Top Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Total Solved -->
+            <div class="stat-card stat-card-cyan">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-cyan-400 text-xl"></i>
+                    </div>
+                    <span class="text-xs text-gray-500 font-mono">ALL TIME</span>
+                </div>
+                <div class="stat-value">450</div>
+                <div class="text-sm text-gray-400 mt-2 font-medium">Total Solved</div>
+                <div class="text-xs text-cyan-400 mt-1 flex items-center">
+                    <i class="fas fa-arrow-up mr-1"></i>
+                    <span>+12 this week</span>
+                </div>
+            </div>
+
+            <!-- Current Streak -->
+            <div class="stat-card stat-card-emerald">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                        <i class="fas fa-fire text-emerald-400 text-xl"></i>
+                    </div>
+                    <span class="text-xs text-gray-500 font-mono">ACTIVE</span>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="text-sm text-gray-400 mt-2 font-medium">Day Streak</div>
+                <div class="text-xs text-emerald-400 mt-1 flex items-center">
+                    <i class="fas fa-trophy mr-1"></i>
+                    <span>Best: 28 days</span>
+                </div>
+            </div>
+
+            <!-- Next Review -->
+            <div class="stat-card stat-card-magenta">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-lg bg-fuchsia-500/20 flex items-center justify-center">
+                        <i class="fas fa-clock text-fuchsia-400 text-xl"></i>
+                    </div>
+                    <span class="text-xs text-gray-500 font-mono">PENDING</span>
+                </div>
+                <div class="stat-value">5</div>
+                <div class="text-sm text-gray-400 mt-2 font-medium">Problems Due</div>
+                <div class="text-xs text-fuchsia-400 mt-1 flex items-center">
+                    <i class="fas fa-bell mr-1"></i>
+                    <span>Review today</span>
+                </div>
+            </div>
+
+            <!-- Global Ranking -->
+            <div class="stat-card stat-card-yellow">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="w-12 h-12 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-crown text-yellow-400 text-xl"></i>
+                    </div>
+                    <span class="text-xs text-gray-500 font-mono">GLOBAL</span>
+                </div>
+                <div class="stat-value">15%</div>
+                <div class="text-sm text-gray-400 mt-2 font-medium">Top Percentile</div>
+                <div class="text-xs text-yellow-400 mt-1 flex items-center">
+                    <i class="fas fa-chart-line mr-1"></i>
+                    <span>Rank #8,432</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Heatmap Section -->
+        <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 mb-8 border border-cyan-500/10">
+            <h2 class="section-title">Activity Heatmap</h2>
+            <div class="flex gap-1 overflow-x-auto scrollbar-custom pb-4" id="heatmap">
+                <!-- Heatmap will be generated by JavaScript -->
+            </div>
+            <div class="flex items-center gap-4 mt-4 text-xs text-gray-500">
+                <span>Less</span>
+                <div class="flex gap-1">
+                    <div class="heatmap-day heatmap-level-0"></div>
+                    <div class="heatmap-day heatmap-level-1"></div>
+                    <div class="heatmap-day heatmap-level-2"></div>
+                    <div class="heatmap-day heatmap-level-3"></div>
+                    <div class="heatmap-day heatmap-level-4"></div>
+                </div>
+                <span>More</span>
+            </div>
+        </div>
+
+        <!-- Two Column Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Column: Today's Review -->
+            <div>
+                <h2 class="section-title">Today's Review Queue</h2>
+                <div class="space-y-3">
+                    <div class="problem-card">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-white mb-1">Two Sum</h3>
+                                <p class="text-xs text-gray-500 font-mono">Array • Hash Table</p>
+                            </div>
+                            <span class="badge-easy px-3 py-1 rounded-full text-xs font-bold">EASY</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-history mr-1"></i>
+                                Last solved: 3 days ago
+                            </div>
+                            <button class="btn-review px-4 py-2 rounded-lg text-white">
+                                Review Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="problem-card">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-white mb-1">Merge K Sorted Lists</h3>
+                                <p class="text-xs text-gray-500 font-mono">Linked List • Divide & Conquer</p>
+                            </div>
+                            <span class="badge-hard px-3 py-1 rounded-full text-xs font-bold">HARD</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-history mr-1"></i>
+                                Last solved: 5 days ago
+                            </div>
+                            <button class="btn-review px-4 py-2 rounded-lg text-white">
+                                Review Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="problem-card">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-white mb-1">Longest Palindromic Substring</h3>
+                                <p class="text-xs text-gray-500 font-mono">String • Dynamic Programming</p>
+                            </div>
+                            <span class="badge-medium px-3 py-1 rounded-full text-xs font-bold">MEDIUM</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-history mr-1"></i>
+                                Last solved: 2 days ago
+                            </div>
+                            <button class="btn-review px-4 py-2 rounded-lg text-white">
+                                Review Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="problem-card">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-white mb-1">Binary Tree Maximum Path Sum</h3>
+                                <p class="text-xs text-gray-500 font-mono">Tree • Depth-First Search</p>
+                            </div>
+                            <span class="badge-hard px-3 py-1 rounded-full text-xs font-bold">HARD</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-history mr-1"></i>
+                                Last solved: 4 days ago
+                            </div>
+                            <button class="btn-review px-4 py-2 rounded-lg text-white">
+                                Review Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="problem-card">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-white mb-1">Sliding Window Maximum</h3>
+                                <p class="text-xs text-gray-500 font-mono">Queue • Monotonic Stack</p>
+                            </div>
+                            <span class="badge-hard px-3 py-1 rounded-full text-xs font-bold">HARD</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-history mr-1"></i>
+                                Last solved: 6 days ago
+                            </div>
+                            <button class="btn-review px-4 py-2 rounded-lg text-white">
+                                Review Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Friends Feed -->
+            <div>
+                <h2 class="section-title">Friends Activity Feed</h2>
+                <div class="space-y-3 max-h-[600px] overflow-y-auto scrollbar-custom pr-2">
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                                AK
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">Alex Kumar</span>
+                                    <span class="text-xs text-gray-500">2 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Solved <span class="text-cyan-400 font-mono">Trapping Rain Water</span>
+                                    <span class="badge-hard px-2 py-0.5 rounded text-xs ml-2">HARD</span>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-code mr-1"></i>
+                                    Time: 45 min • Language: C++
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center text-white font-bold text-sm">
+                                SC
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">Sarah Chen</span>
+                                    <span class="text-xs text-gray-500">5 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Achieved a <span class="text-yellow-400 font-bold">20-day streak!</span>
+                                    <i class="fas fa-fire text-orange-400 ml-1"></i>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-trophy mr-1"></i>
+                                    450 problems solved total
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+                                MR
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">Mike Rodriguez</span>
+                                    <span class="text-xs text-gray-500">1 day ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Solved <span class="text-cyan-400 font-mono">Word Ladder II</span>
+                                    <span class="badge-hard px-2 py-0.5 rounded text-xs ml-2">HARD</span>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-code mr-1"></i>
+                                    Time: 62 min • Language: Python
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white font-bold text-sm">
+                                EP
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">Emma Patel</span>
+                                    <span class="text-xs text-gray-500">1 day ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Solved <span class="text-cyan-400 font-mono">Reverse Nodes in k-Group</span>
+                                    <span class="badge-hard px-2 py-0.5 rounded text-xs ml-2">HARD</span>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-code mr-1"></i>
+                                    Time: 38 min • Language: Java
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-400 to-rose-500 flex items-center justify-center text-white font-bold text-sm">
+                                JL
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">James Lee</span>
+                                    <span class="text-xs text-gray-500">2 days ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Solved <span class="text-cyan-400 font-mono">Median of Two Sorted Arrays</span>
+                                    <span class="badge-hard px-2 py-0.5 rounded text-xs ml-2">HARD</span>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-code mr-1"></i>
+                                    Time: 51 min • Language: Go
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feed-item">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                                LW
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-semibold text-white text-sm">Lisa Wang</span>
+                                    <span class="text-xs text-gray-500">2 days ago</span>
+                                </div>
+                                <p class="text-sm text-gray-300">
+                                    Reached <span class="text-yellow-400 font-bold">Top 10%</span> global ranking!
+                                    <i class="fas fa-crown text-yellow-400 ml-1"></i>
+                                </p>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-chart-line mr-1"></i>
+                                    Rank #5,234 globally
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Generate Heatmap Data
+        function generateHeatmap() {
+            const heatmapContainer = document.getElementById('heatmap');
+            const today = new Date();
+            const daysToShow = 365;
+            
+            // Create columns for each week
+            for (let week = 0; week < 52; week++) {
+                const weekColumn = document.createElement('div');
+                weekColumn.className = 'flex flex-col gap-1';
+                
+                // Create 7 days for each week
+                for (let day = 0; day < 7; day++) {
+                    const dayIndex = week * 7 + day;
+                    if (dayIndex >= daysToShow) break;
+                    
+                    const dayElement = document.createElement('div');
+                    
+                    // Random activity level (0-4)
+                    const activityLevel = Math.floor(Math.random() * 5);
+                    dayElement.className = `heatmap-day heatmap-level-${activityLevel}`;
+                    
+                    // Add tooltip
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - (daysToShow - dayIndex));
+                    dayElement.title = `${date.toLocaleDateString()}: ${activityLevel} problems`;
+                    
+                    weekColumn.appendChild(dayElement);
+                }
+                
+                heatmapContainer.appendChild(weekColumn);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            generateHeatmap();
+            
+            // Add click handlers to review buttons
+            const reviewButtons = document.querySelectorAll('.btn-review');
+            reviewButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const problemCard = this.closest('.problem-card');
+                    const problemName = problemCard.querySelector('h3').textContent;
+                    alert(`Opening problem: ${problemName}`);
+                });
+            });
+
+            // Add hover effect to stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

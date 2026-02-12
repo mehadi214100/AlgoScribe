@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · AlgoScribe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Shared Styles */
+        :root { --neon-cyan: #00ffff; --neon-magenta: #ff00ff; --dark-bg: #0a0e27; }
+        body { font-family: 'Fira Code', monospace; background: var(--dark-bg); color: #e0e7ff; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* Input Styles */
+        .input-group { position: relative; }
+        .input-field {
+            width: 100%;
+            background: #0f152a;
+            border: 1px solid #2d3a5e;
+            padding: 12px 12px 12px 45px;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+            background: #141b35;
+        }
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            transition: 0.3s;
+        }
+        .input-field:focus + .input-icon { color: var(--neon-cyan); }
+
+        /* Button */
+        .btn-glow {
+            background: linear-gradient(135deg, var(--neon-cyan), #0077b6);
+            color: black;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            transition: 0.3s;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* Navbar Logo Hover */
+        .nav-logo:hover .logo-bracket { color: var(--neon-magenta); }
+        .logo-bracket { transition: color 0.3s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-hidden">
+    
+    <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5 z-0"></div>
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl z-0"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-magenta-500/10 rounded-full blur-3xl z-0"></div>
+
+    <nav class="absolute top-0 left-0 w-full p-6 z-50 flex justify-between items-center">
+        <a href="index.html" class="nav-logo text-2xl font-bold font-orbitron tracking-wider text-white no-underline">
+            <span class="logo-bracket text-gray-500">&lt;</span><span class="text-cyan-400">Algo</span>Scribe<span class="logo-bracket text-gray-500">/&gt;</span>
+        </a>
+        
+        <a href="index.html" class="text-xs md:text-sm text-gray-400 hover:text-cyan-400 transition flex items-center gap-2 border border-transparent hover:border-cyan-500/30 px-4 py-2 rounded-full">
+            <i class="fas fa-arrow-left"></i> <span class="hidden md:inline">Back to Home</span>
+        </a>
+    </nav>
+
+    <main class="flex-1 flex items-center justify-center p-4 z-10">
+        <div class="w-full max-w-md bg-[#141a2e]/80 backdrop-blur-xl border border-white/10 p-8 rounded-2xl shadow-2xl relative">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold font-orbitron mb-2 bg-gradient-to-r from-cyan-400 to-magenta-500 text-transparent bg-clip-text">Welcome Back</h1>
+                <p class="text-gray-400 text-sm">Login to access your vault</p>
+            </div>
+
+            <form class="space-y-6" action="dashboard.html">
+                <div class="input-group">
+                    <input type="email" placeholder="Email Address" class="input-field" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" placeholder="Password" class="input-field" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-white">
+                        <input type="checkbox" class="accent-cyan-400 rounded"> Remember me
+                    </label>
+                    <a href="#" class="hover:text-cyan-400 transition">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="w-full btn-glow py-3 rounded-lg text-sm tracking-wider uppercase">
+                    Initialize Login
+                </button>
+            </form>
+
+            <div class="my-6 flex items-center gap-4 text-xs text-gray-500">
+                <div class="h-px bg-gray-700 flex-1"></div>
+                <span>OR CONTINUE WITH</span>
+                <div class="h-px bg-gray-700 flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button class="bg-gray-800 hover:bg-gray-700 text-white py-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 border border-gray-700">
+                    <i class="fab fa-google"></i> Google
+                </button>
+                <button class="bg-gray-800 hover:bg-gray-700 text-white py-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 border border-gray-700">
+                    <i class="fab fa-github"></i> GitHub
+                </button>
+            </div>
+
+            <div class="text-center mt-6 text-xs text-gray-400">
+                Don't have an account? <a href="register.html" class="text-cyan-400 font-bold hover:underline">Register Now</a>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

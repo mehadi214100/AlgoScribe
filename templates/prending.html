@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoScribe · Sync & Inbox</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE VARIABLES & RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --accent-emerald: #10b981;
+        }
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- NAVIGATION --- */
+        .nav-link { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+        .nav-link::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width: 3px; height: 0; background: var(--neon-cyan); transition: height 0.3s ease;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+        .nav-link:hover::before, .nav-link.active::before { height: 60%; }
+        .nav-link:hover { background: rgba(0,255,255,0.05); padding-left: 1.5rem; }
+        .nav-link.active { background: rgba(0,255,255,0.1); border-left: 3px solid var(--neon-cyan); color: var(--neon-cyan); }
+
+        /* --- SYNC HERO SECTION --- */
+        .sync-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .sync-card:hover { border-color: rgba(0, 255, 255, 0.4); box-shadow: 0 0 30px rgba(0, 255, 255, 0.1); }
+        
+        .btn-sync {
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #0891b2 100%);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-sync:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0, 255, 255, 0.6); }
+        .btn-sync:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .progress-bar-container {
+            width: 100%; height: 6px; background: rgba(255,255,255,0.1);
+            border-radius: 10px; margin-top: 1.5rem; overflow: hidden; display: none;
+        }
+        .progress-bar-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            transition: width 0.1s linear;
+        }
+
+        /* --- PENDING DRAFTS LIST --- */
+        .pending-card {
+            background: rgba(20, 26, 46, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .pending-card:hover {
+            background: rgba(20, 26, 46, 0.9);
+            border-color: var(--neon-cyan);
+            transform: translateX(5px);
+        }
+        
+        .badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; border: 1px solid; font-family: monospace; }
+        .badge-easy { background: rgba(16,185,129,0.1); color: #34d399; border-color: #059669; }
+        .badge-medium { background: rgba(251,191,36,0.1); color: #fbbf24; border-color: #d97706; }
+        .badge-hard { background: rgba(239,68,68,0.1); color: #f87171; border-color: #dc2626; }
+
+        .btn-analyze {
+            background: rgba(0, 255, 255, 0.1);
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-analyze:hover { background: var(--neon-cyan); color: black; box-shadow: 0 0 15px var(--neon-cyan); }
+
+        /* --- LOGS & SETTINGS --- */
+        .utility-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            height: 100%;
+        }
+        .log-item {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .log-item:last-child { border-bottom: none; }
+        
+        .toggle-switch {
+            width: 44px; height: 24px; background: #334155; border-radius: 20px;
+            position: relative; cursor: pointer; transition: 0.3s;
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; left: 2px; top: 2px;
+            width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s;
+        }
+        .toggle-switch.active { background: var(--neon-cyan); }
+        .toggle-switch.active::after { transform: translateX(20px); }
+
+        /* --- ANIMATIONS --- */
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin 2s linear infinite; }
+        .fade-in-up { animation: fadeInUp 0.5s ease forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+    </style>
+</head>
+<body>
+
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gray-950 border-r border-cyan-500/20 shadow-2xl z-50">
+        <div class="p-6 border-b border-cyan-500/20">
+            <h1 class="logo-text text-xl glitch-text">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Sync Center</p>
+        </div>
+        <nav class="mt-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-chart-line w-6"></i><span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-archive w-6"></i><span>My Vault</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-gray-400 hover:text-cyan-400">
+                <i class="fas fa-user-friends w-6"></i><span>Friends</span>
+            </a>
+            <a href="#" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-sync-alt w-6"></i><span>Sync & Inbox</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="ml-64 min-h-screen p-8 relative">
+        
+        <div class="mb-10">
+            <div class="sync-card flex flex-col items-center justify-center py-10">
+                <div class="mb-6 relative">
+                    <div id="syncIconBg" class="absolute inset-0 bg-cyan-500/20 blur-xl rounded-full transform scale-0 transition-transform duration-500"></div>
+                    <i id="mainSyncIcon" class="fas fa-cloud-download-alt text-6xl text-cyan-400 relative z-10"></i>
+                </div>
+                
+                <h1 class="text-2xl font-[Orbitron] text-white mb-2">Sync with Codeforces</h1>
+                <p class="text-gray-400 text-sm mb-6 max-w-md">Fetch your latest submissions. We'll automatically identify new solved problems and add them to your draft list.</p>
+                
+                <button id="syncBtn" class="btn-sync flex items-center gap-3">
+                    <i class="fas fa-sync-alt"></i> <span>SYNC NOW</span>
+                </button>
+
+                <div id="progressContainer" class="progress-bar-container max-w-lg">
+                    <div id="progressBar" class="progress-bar-fill"></div>
+                </div>
+
+                <p id="syncStatus" class="text-xs text-gray-500 mt-4 font-mono">Last synced: 2 hours ago</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-8">
+            
+            <div class="col-span-12 lg:col-span-8 space-y-6">
+                
+                <div class="flex items-center justify-between">
+                    <h2 class="section-title"><i class="fas fa-inbox text-cyan-400"></i> Pending Drafts</h2>
+                    <span id="newCountBadge" class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 px-3 py-1 rounded-full text-xs font-bold hidden animate-pulse">
+                        <i class="fas fa-bolt mr-1"></i> 3 New
+                    </span>
+                </div>
+
+                <div id="draftsList" class="space-y-3">
+                    <div class="pending-card flex items-center justify-between group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-emerald-400 font-bold">A</div>
+                            <div>
+                                <h3 class="font-bold text-white group-hover:text-cyan-400 transition">Watermelon</h3>
+                                <div class="flex gap-2 text-xs text-gray-500 mt-1">
+                                    <span class="badge badge-easy">800</span>
+                                    <span><i class="fas fa-clock"></i> 2 hours ago</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-analyze"><i class="fas fa-magic mr-2"></i>Analyze</button>
+                    </div>
+
+                    <div class="pending-card flex items-center justify-between group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-yellow-400 font-bold">B</div>
+                            <div>
+                                <h3 class="font-bold text-white group-hover:text-cyan-400 transition">T-primes</h3>
+                                <div class="flex gap-2 text-xs text-gray-500 mt-1">
+                                    <span class="badge badge-medium">1300</span>
+                                    <span><i class="fas fa-clock"></i> Yesterday</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn-analyze"><i class="fas fa-magic mr-2"></i>Analyze</button>
+                    </div>
+                </div>
+
+                <div id="emptyState" class="hidden text-center py-12 border-2 border-dashed border-gray-800 rounded-xl">
+                    <i class="fas fa-check-circle text-4xl text-gray-700 mb-3"></i>
+                    <p class="text-gray-500">All caught up! No pending drafts.</p>
+                </div>
+
+            </div>
+
+            <div class="col-span-12 lg:col-span-4 space-y-6">
+                
+                <div class="utility-card">
+                    <h3 class="text-sm font-[Orbitron] text-gray-400 uppercase tracking-widest mb-4">Activity Log</h3>
+                    <div id="activityLog" class="space-y-1 text-sm">
+                        <div class="log-item">
+                            <i class="fas fa-cloud-download-alt text-cyan-400 w-5"></i>
+                            <div>
+                                <p class="text-white">Synced 2 problems</p>
+                                <p class="text-[10px] text-gray-500">Today, 10:00 AM</p>
+                            </div>
+                        </div>
+                        <div class="log-item">
+                            <i class="fas fa-save text-emerald-400 w-5"></i>
+                            <div>
+                                <p class="text-white">Documented "Watermelon"</p>
+                                <p class="text-[10px] text-gray-500">Yesterday</p>
+                            </div>
+                        </div>
+                        <div class="log-item">
+                            <i class="fas fa-exclamation-circle text-red-400 w-5"></i>
+                            <div>
+                                <p class="text-white">Failed to fetch data</p>
+                                <p class="text-[10px] text-gray-500">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="utility-card">
+                    <h3 class="text-sm font-[Orbitron] text-gray-400 uppercase tracking-widest mb-4">Sync Settings</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-300">Auto-Sync (1h)</span>
+                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-300">Email Notify</span>
+                            <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-300">Sync on Login</span>
+                            <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const syncBtn = document.getElementById('syncBtn');
+        const syncIcon = document.getElementById('mainSyncIcon');
+        const syncIconBg = document.getElementById('syncIconBg');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const syncStatus = document.getElementById('syncStatus');
+        const draftsList = document.getElementById('draftsList');
+        const newCountBadge = document.getElementById('newCountBadge');
+        const activityLog = document.getElementById('activityLog');
+
+        syncBtn.addEventListener('click', () => {
+            // 1. UI State: Syncing
+            syncBtn.disabled = true;
+            syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SYNCING...';
+            syncIcon.classList.add('animate-spin-slow'); // Spin the big icon
+            syncIconBg.classList.remove('scale-0'); // Show glow
+            syncIconBg.classList.add('scale-150');
+            progressContainer.style.display = 'block';
+
+            // 2. Simulate Progress
+            let width = 0;
+            const interval = setInterval(() => {
+                width += Math.random() * 5;
+                if (width > 100) width = 100;
+                progressBar.style.width = width + '%';
+
+                if (width === 100) {
+                    clearInterval(interval);
+                    finishSync();
+                }
+            }, 100);
+        });
+
+        function finishSync() {
+            setTimeout(() => {
+                // 3. UI State: Complete
+                syncBtn.disabled = false;
+                syncBtn.innerHTML = '<i class="fas fa-check"></i> SYNC COMPLETE';
+                syncBtn.classList.replace('from-neon-cyan', 'from-emerald-500'); // Green button
+                syncBtn.classList.replace('to-cyan-600', 'to-emerald-700');
+                
+                syncIcon.classList.remove('animate-spin-slow');
+                syncIcon.classList.replace('text-cyan-400', 'text-emerald-400');
+                syncIcon.classList.replace('fa-cloud-download-alt', 'fa-check-circle');
+                
+                syncStatus.innerHTML = '<span class="text-emerald-400">Last synced: Just now</span>';
+                
+                // 4. Simulate New Data Arrival (The visual "Flash")
+                simulateNewDrafts();
+                addLogEntry();
+
+                // Reset button after 3 seconds
+                setTimeout(() => {
+                    syncBtn.innerHTML = '<i class="fas fa-sync-alt"></i> SYNC NOW';
+                    syncBtn.classList.replace('from-emerald-500', 'from-neon-cyan');
+                    syncIcon.classList.replace('fa-check-circle', 'fa-cloud-download-alt');
+                    syncIcon.classList.replace('text-emerald-400', 'text-cyan-400');
+                    syncIconBg.classList.add('scale-0');
+                    progressContainer.style.display = 'none';
+                    progressBar.style.width = '0%';
+                }, 3000);
+
+            }, 500);
+        }
+
+        function simulateNewDrafts() {
+            // Create a fake new card
+            const newCard = document.createElement('div');
+            newCard.className = 'pending-card flex items-center justify-between group border-emerald-500/50 bg-emerald-900/10 fade-in-up';
+            newCard.innerHTML = `
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded bg-gray-800 flex items-center justify-center text-emerald-400 font-bold">N</div>
+                    <div>
+                        <h3 class="font-bold text-white group-hover:text-emerald-400 transition">Next Round <span class="text-[10px] text-emerald-400 border border-emerald-500 rounded px-1 ml-2">NEW</span></h3>
+                        <div class="flex gap-2 text-xs text-gray-500 mt-1">
+                            <span class="badge badge-easy">800</span>
+                            <span><i class="fas fa-clock"></i> Just now</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-analyze"><i class="fas fa-magic mr-2"></i>Analyze</button>
+            `;
+            
+            // Prepend to list
+            draftsList.insertBefore(newCard, draftsList.firstChild);
+            
+            // Show Badge
+            newCountBadge.classList.remove('hidden');
+            newCountBadge.innerHTML = '<i class="fas fa-bolt mr-1"></i> 1 New Found';
+        }
+
+        function addLogEntry() {
+            const entry = document.createElement('div');
+            entry.className = 'log-item fade-in-up';
+            entry.innerHTML = `
+                <i class="fas fa-check text-emerald-400 w-5"></i>
+                <div>
+                    <p class="text-white">Synced 1 new problem</p>
+                    <p class="text-[10px] text-gray-500">Just now</p>
+                </div>
+            `;
+            activityLog.insertBefore(entry, activityLog.firstChild);
+        }
+    </script>
+</body>
+</html>

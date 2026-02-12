@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Problem Detail - AlgoScribe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --dark-bg: #0a0e27;
+            --card-bg: #141a2e;
+            --text-primary: #e0e7ff;
+            --text-secondary: #94a3b8;
+            --accent-emerald: #10b981;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+        }
+
+        .problem-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            color: var(--text-primary);
+        }
+
+        .nav-link {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            color: #cbd5e1;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 255, 255, 0.1);
+            padding-left: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 255, 255, 0.15);
+            border-left: 3px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .editor-area {
+            background: #1a1f35;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: calc(100vh - 250px);
+            font-family: 'Fira Code', monospace;
+            line-height: 1.8;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: 'C++';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(0, 255, 255, 0.2);
+            color: var(--neon-cyan);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .code-line {
+            display: block;
+            color: #e0e7ff;
+        }
+
+        .keyword { color: #ff79c6; }
+        .function { color: #50fa7b; }
+        .string { color: #f1fa8c; }
+        .comment { color: #6272a4; font-style: italic; }
+        .number { color: #bd93f9; }
+        .type { color: #8be9fd; }
+
+        .sidebar-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-card:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .complexity-badge {
+            background: rgba(0, 255, 255, 0.15);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Fira Code', monospace;
+            display: inline-block;
+            margin: 0.25rem 0;
+        }
+
+        .observation-item {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 3px solid var(--neon-cyan);
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .observation-item:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .notes-textarea {
+            width: 100%;
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: 'Fira Code', monospace;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 16rem;
+            right: 0;
+            background: rgba(10, 14, 39, 0.98);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(0, 255, 255, 0.3);
+            padding: 1.5rem 2rem;
+            z-index: 40;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-spaced {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            border: 2px solid transparent;
+        }
+
+        .btn-easy {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-color: #10b981;
+        }
+
+        .btn-easy:hover {
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .btn-medium {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #000;
+            border-color: #fbbf24;
+        }
+
+        .btn-medium:hover {
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .btn-hard {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .btn-hard:hover {
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+            transform: translateY(-3px);
+        }
+
+        .tag-pill {
+            background: rgba(0, 255, 255, 0.15);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .badge-hard {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .external-link {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .external-link:hover {
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @media (max-width: 1024px) {
+            .action-bar {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-gray-950 border-r border-cyan-500/30 shadow-2xl z-50" style="background: #030712;">
+        <div class="p-6 border-b border-cyan-500/40" style="background: rgba(3, 7, 18, 0.95);">
+            <h1 class="logo-text">&lt;AlgoScribe/&gt;</h1>
+            <p class="text-xs text-cyan-400 mt-1 opacity-70">v2.5.0 | Build 42</p>
+        </div>
+        
+        <nav class="mt-6">
+            <a href="algoscribe-dashboard.html" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-chart-line w-6"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="my-vault.html" class="nav-link active flex items-center px-6 py-3 text-sm">
+                <i class="fas fa-archive w-6"></i>
+                <span>My Vault</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-user-friends w-6"></i>
+                <span>Friends</span>
+            </a>
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm hover:text-cyan-400">
+                <i class="fas fa-sync-alt w-6"></i>
+                <span>Sync</span>
+            </a>
+        </nav>
+
+        <div class="absolute bottom-6 left-0 right-0 px-6">
+            <a href="#" class="nav-link flex items-center px-6 py-3 text-sm text-red-400 hover:bg-red-500/10 rounded-lg">
+                <i class="fas fa-sign-out-alt w-6"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 min-h-screen pb-32">
+        <!-- Top Info Bar -->
+        <div class="bg-gray-800 border-b border-cyan-500/20 p-6 fade-in">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <h1 class="problem-title mb-2">Dijkstra's Shortest Path Algorithm</h1>
+                    <div class="flex flex-wrap items-center gap-3 mt-3">
+                        <a href="https://codeforces.com/problemset/problem/20/C" target="_blank" class="external-link text-sm flex items-center gap-1">
+                            <i class="fas fa-external-link-alt"></i>
+                            Original Problem
+                        </a>
+                        <span class="badge-hard text-sm">Rating: 1800</span>
+                        <span class="tag-pill">Graph</span>
+                        <span class="tag-pill">Shortest Path</span>
+                        <span class="tag-pill">Priority Queue</span>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition">
+                        <i class="fas fa-bookmark mr-2"></i>Bookmark
+                    </button>
+                    <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm transition">
+                        <i class="fas fa-share-alt mr-2"></i>Share
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Split Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
+            <!-- Left Side: Editor (70%) -->
+            <div class="lg:col-span-8 fade-in">
+                <div class="editor-area scrollbar-custom" style="max-height: calc(100vh - 300px); overflow-y: auto;">
+                    <h2 class="text-xl font-bold text-cyan-400 mb-4">
+                        <i class="fas fa-file-code mr-2"></i>My Solution & Notes
+                    </h2>
+
+                    <p class="text-gray-300 mb-4">
+                        Dijkstra's algorithm finds the shortest path from a source node to all other nodes in a weighted graph with non-negative edge weights. The key insight is to greedily select the unvisited node with the minimum distance.
+                    </p>
+
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-3 mt-6">
+                        <i class="fas fa-lightbulb mr-2"></i>Core Approach
+                    </h3>
+                    <p class="text-gray-300 mb-4">
+                        Use a priority queue (min-heap) to always process the node with the smallest tentative distance. For each node, relax all its neighbors by checking if going through the current node gives a shorter path.
+                    </p>
+
+                    <div class="code-block">
+<code><span class="code-line"><span class="comment">// Dijkstra's Algorithm Implementation</span></span>
+<span class="code-line"><span class="keyword">#include</span> <span class="string">&lt;bits/stdc++.h&gt;</span></span>
+<span class="code-line"><span class="keyword">using namespace</span> <span class="keyword">std</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">typedef</span> <span class="type">pair</span>&lt;<span class="type">long long</span>, <span class="type">int</span>&gt; <span class="type">pli</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="type">vector</span>&lt;<span class="type">long long</span>&gt; <span class="function">dijkstra</span>(<span class="type">int</span> n, <span class="type">vector</span>&lt;<span class="type">vector</span>&lt;<span class="type">pli</span>&gt;&gt;&amp; graph, <span class="type">int</span> src) {</span>
+<span class="code-line">    <span class="type">vector</span>&lt;<span class="type">long long</span>&gt; dist(n + <span class="number">1</span>, <span class="number">LLONG_MAX</span>);</span>
+<span class="code-line">    <span class="type">priority_queue</span>&lt;<span class="type">pli</span>, <span class="type">vector</span>&lt;<span class="type">pli</span>&gt;, <span class="type">greater</span>&lt;<span class="type">pli</span>&gt;&gt; pq;</span>
+<span class="code-line">    </span>
+<span class="code-line">    dist[src] = <span class="number">0</span>;</span>
+<span class="code-line">    pq.<span class="function">push</span>({<span class="number">0</span>, src});</span>
+<span class="code-line">    </span>
+<span class="code-line">    <span class="keyword">while</span> (!pq.<span class="function">empty</span>()) {</span>
+<span class="code-line">        <span class="keyword">auto</span> [d, u] = pq.<span class="function">top</span>();</span>
+<span class="code-line">        pq.<span class="function">pop</span>();</span>
+<span class="code-line">        </span>
+<span class="code-line">        <span class="keyword">if</span> (d &gt; dist[u]) <span class="keyword">continue</span>;</span>
+<span class="code-line">        </span>
+<span class="code-line">        <span class="keyword">for</span> (<span class="keyword">auto</span> [w, v] : graph[u]) {</span>
+<span class="code-line">            <span class="keyword">if</span> (dist[u] + w &lt; dist[v]) {</span>
+<span class="code-line">                dist[v] = dist[u] + w;</span>
+<span class="code-line">                pq.<span class="function">push</span>({dist[v], v});</span>
+<span class="code-line">            }</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    </span>
+<span class="code-line">    <span class="keyword">return</span> dist;</span>
+<span class="code-line">}</span></code>
+                    </div>
+
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-3 mt-6">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Edge Cases to Remember
+                    </h3>
+                    <ul class="list-disc list-inside text-gray-300 space-y-2">
+                        <li>Handle disconnected graphs - some nodes may remain unreachable</li>
+                        <li>Check for integer overflow with large edge weights</li>
+                        <li>Ensure all edge weights are non-negative (use Bellman-Ford for negative weights)</li>
+                        <li>Optimize by skipping already processed nodes in the priority queue</li>
+                    </ul>
+
+                    <h3 class="text-lg font-semibold text-cyan-300 mb-3 mt-6">
+                        <i class="fas fa-book mr-2"></i>Related Problems
+                    </h3>
+                    <p class="text-gray-300">
+                        • Shortest Path Faster Algorithm (SPFA)<br>
+                        • A* Search Algorithm<br>
+                        • Bellman-Ford with negative weights<br>
+                        • Floyd-Warshall for all-pairs shortest path
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Side: Sidebar (30%) -->
+            <div class="lg:col-span-4 fade-in">
+                <!-- AI Analysis Card -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-brain"></i>
+                        AI Analysis
+                    </h3>
+                    <div class="mb-4">
+                        <div class="text-sm text-gray-400 mb-2">Time Complexity:</div>
+                        <div class="complexity-badge">O((V + E) log V)</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-400 mb-2">Space Complexity:</div>
+                        <div class="complexity-badge">O(V)</div>
+                    </div>
+                    <div class="mt-4 p-3 bg-cyan-500/10 rounded-lg border border-cyan-500/30">
+                        <div class="text-xs text-gray-400 mb-1">Performance Rating</div>
+                        <div class="text-xl font-bold text-cyan-400">95/100</div>
+                        <div class="text-xs text-gray-500 mt-1">Optimal implementation</div>
+                    </div>
+                </div>
+
+                <!-- Key Observations Card -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-key"></i>
+                        Key Observations
+                    </h3>
+                    <div class="space-y-2">
+                        <div class="observation-item">
+                            <i class="fas fa-check-circle text-emerald-400 mr-2"></i>
+                            Priority queue ensures optimal substructure
+                        </div>
+                        <div class="observation-item">
+                            <i class="fas fa-check-circle text-emerald-400 mr-2"></i>
+                            Greedy choice: always pick minimum distance node
+                        </div>
+                        <div class="observation-item">
+                            <i class="fas fa-check-circle text-emerald-400 mr-2"></i>
+                            Relaxation updates improve path estimates
+                        </div>
+                        <div class="observation-item">
+                            <i class="fas fa-check-circle text-emerald-400 mr-2"></i>
+                            Works only with non-negative edge weights
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Notes Card -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-sticky-note"></i>
+                        Personal Notes
+                    </h3>
+                    <textarea class="notes-textarea" placeholder="Add your quick notes here...
+• Mistakes to avoid
+• Patterns noticed
+• Interview tips">Remember: Always check if (d > dist[u]) to skip outdated entries in PQ.
+
+For Codeforces problems, long long is essential for distance array to prevent overflow.
+
+Similar to: 295B, 601A, 715B</textarea>
+                    <button class="mt-3 w-full bg-cyan-600 hover:bg-cyan-500 text-white py-2 rounded-lg transition">
+                        <i class="fas fa-save mr-2"></i>Save Notes
+                    </button>
+                </div>
+
+                <!-- Statistics Card -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Your Stats
+                    </h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Times Reviewed:</span>
+                            <span class="font-bold text-cyan-400">3</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">First Solved:</span>
+                            <span class="text-gray-300">Jan 15, 2026</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Last Review:</span>
+                            <span class="text-gray-300">Feb 8, 2026</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">Retention Score:</span>
+                            <span class="font-bold text-emerald-400">92%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sticky Action Bar -->
+    <div class="action-bar">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-gray-400">
+                <i class="fas fa-calendar-check mr-2"></i>
+                How well did you recall this problem?
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button class="btn-spaced btn-easy">
+                    <i class="fas fa-smile mr-2"></i>Easy (7 Days)
+                </button>
+                <button class="btn-spaced btn-medium">
+                    <i class="fas fa-meh mr-2"></i>Medium (3 Days)
+                </button>
+                <button class="btn-spaced btn-hard">
+                    <i class="fas fa-frown mr-2"></i>Hard (1 Day)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Spaced Repetition Button Handlers
+        document.querySelectorAll('.btn-spaced').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const difficulty = this.classList.contains('btn-easy') ? 'Easy (7 Days)' :
+                                 this.classList.contains('btn-medium') ? 'Medium (3 Days)' :
+                                 'Hard (1 Day)';
+                
+                alert(`Review scheduled: ${difficulty}\n\nYou'll see this problem again based on spaced repetition.`);
+                
+                // Visual feedback
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // Save Notes Handler
+        document.querySelector('.sidebar-card button').addEventListener('click', function() {
+            const notes = document.querySelector('.notes-textarea').value;
+            alert('Notes saved successfully!\n\nYour insights have been stored.');
+        });
+    </script>
+</body>
+</html>
